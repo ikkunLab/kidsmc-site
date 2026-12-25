@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KidsMC | 小学生限定マインクラフトサーバー公式サイト</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;700;800&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --mc-green: #388E3C;
+            --mc-dirt: #795548;
+            --line-green: #06C755;
+            --accent-yellow: #FFD700;
+        }
+
+        body {
+            font-family: 'Zen Kaku Gothic New', 'M PLUS Rounded 1c', sans-serif;
+            background-color: #0d1117; 
+            color: #e6edf3;
+            overflow-x: hidden;
+            scroll-behavior: smooth;
+        }
+
+        /* ヒーローエリアの演出 */
+        .hero-section {
+            position: relative;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .hero-bg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                linear-gradient(to bottom, rgba(13, 17, 23, 0.2), rgba(13, 17, 23, 1)),
+                url('back.png');
+            background-size: cover;
+            background-position: center 65%;
+            background-repeat: no-repeat;
+            z-index: 0;
+            transform: scale(1.1);
+            filter: brightness(0.8) contrast(1.1);
+        }
+
+        /* マイクラ風ロゴアニメーション */
+        .logo-3d {
+            font-weight: 900;
+            font-size: clamp(3.5rem, 12vw, 8rem);
+            color: #fff;
+            text-shadow: 
+                0 1px 0 #bbb, 0 2px 0 #b5b5b5, 0 3px 0 #aaa, 0 4px 0 #a5a5a5, 
+                0 5px 0 #999, 0 6px 1px rgba(0,0,0,.1), 0 0 5px rgba(0,0,0,.1), 
+                0 1px 3px rgba(0,0,0,.3), 0 3px 5px rgba(0,0,0,.2), 0 5px 10px rgba(0,0,0,.25);
+            letter-spacing: -0.02em;
+            line-height: 0.9;
+            animation: floating 3s ease-in-out infinite;
+        }
+
+        @keyframes floating {
+            0%, 100% { transform: translateY(0) rotate(-1deg); }
+            50% { transform: translateY(-15px) rotate(1deg); }
+        }
+
+        /* ガラスモーフィズム */
+        .glass-card {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 2.5rem;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .glass-card:hover {
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            transform: translateY(-10px) scale(1.02);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+        }
+
+        /* ボタンデザイン */
+        .line-btn {
+            background: var(--line-green);
+            box-shadow: 0 6px 0 #04943f;
+            transition: all 0.1s;
+        }
+        .line-btn:active {
+            transform: translateY(4px);
+            box-shadow: 0 2px 0 #04943f;
+        }
+
+        .docs-btn {
+            background: #3b82f6;
+            box-shadow: 0 6px 0 #1d4ed8;
+            transition: all 0.1s;
+        }
+        .docs-btn:active {
+            transform: translateY(4px);
+            box-shadow: 0 2px 0 #1d4ed8;
+        }
+
+        /* 汎用ポータルボタン（新設） */
+        .portal-btn {
+            background: linear-gradient(135deg, #6366f1, #a855f7);
+            box-shadow: 0 6px 0 #4338ca;
+            transition: all 0.1s;
+        }
+        .portal-btn:active {
+            transform: translateY(4px);
+            box-shadow: 0 2px 0 #4338ca;
+        }
+
+        /* セクションタイトル装飾 */
+        .section-header::before {
+            content: '';
+            display: block;
+            width: 40px;
+            height: 6px;
+            background: var(--mc-green);
+            margin: 0 auto 1.5rem;
+            border-radius: 3px;
+        }
+
+        /* アニメーション用 */
+        .reveal {
+            opacity: 0;
+            transform: translateY(40px);
+            transition: all 0.8s ease-out;
+        }
+
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* アコーディオン（Q&A） */
+        .faq-item summary::-webkit-details-marker { display: none; }
+        .faq-item summary { list-style: none; }
+    </style>
+</head>
+<body>
+
+    <header class="hero-section">
+        <div class="hero-bg" id="heroBg"></div>
+        
+        <div class="relative z-10 container mx-auto px-6 text-center">
+            <div class="inline-flex items-center space-x-3 bg-green-500/20 backdrop-blur-xl border border-green-500/30 px-6 py-2 rounded-full mb-10 shadow-xl">
+                <span class="relative flex h-3 w-3">
+                    <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span>
+                    <span class="relative inline-flex rounded-full h-3 w-3 bg-green-500"></span>
+                </span>
+                <span class="text-green-400 text-xs md:text-sm font-black tracking-widest uppercase">Safe & Kids Only Community</span>
+            </div>
+
+            <h1 class="logo-3d mb-10">KidsMC</h1>
+            
+            <p class="text-2xl md:text-4xl text-white font-black mb-16 leading-tight drop-shadow-lg">
+                学校では出会えない、<br>
+                <span class="text-transparent bg-clip-text bg-gradient-to-r from-green-400 to-yellow-300">最高のマイクラ仲間</span>を見つけよう。
+            </p>
+
+            <div class="flex flex-col md:flex-row justify-center items-center gap-6">
+                <div class="glass-card p-10 w-full max-w-lg shadow-2xl relative overflow-hidden group">
+                    <div class="absolute top-0 right-0 p-4 opacity-10 group-hover:rotate-12 transition-transform">
+                        <i class="fas fa-cubes text-6xl text-white"></i>
+                    </div>
+                    
+                    <div class="relative z-10">
+                        <h3 class="text-2xl font-black text-white mb-6 flex items-center justify-center">
+                            <i class="fas fa-door-open mr-3 text-green-400"></i>
+                            冒険をはじめる
+                        </h3>
+                        <a href="https://line.kidsmc.isn.li" target="_blank" class="line-btn flex items-center justify-center w-full text-white font-black py-6 rounded-[1.5rem] text-xl mb-6">
+                            <i class="fab fa-line text-3xl mr-3"></i>
+                            公式オープンチャットへ
+                        </a>
+                        <p class="text-[11px] text-white/40 font-bold tracking-widest leading-relaxed">
+                            ※参加には保護者の許可を得てね！<br>
+                            アドレスはOC内でのみ限定公開中。
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <section class="relative z-20 -mt-10 mb-20">
+        <div class="container mx-auto px-6">
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                <div class="glass-card py-6 px-4 text-center">
+                    <div class="text-green-500 text-2xl mb-2"><i class="fas fa-clock"></i></div>
+                    <p class="text-[10px] text-white/50 font-bold uppercase">Up Time</p>
+                    <p class="text-white font-black">24h 稼働</p>
+                </div>
+                <div class="glass-card py-6 px-4 text-center">
+                    <div class="text-blue-500 text-2xl mb-2"><i class="fas fa-shield-alt"></i></div>
+                    <p class="text-[10px] text-white/50 font-bold uppercase">Security</p>
+                    <p class="text-white font-black">荒らし完全対策</p>
+                </div>
+                <div class="glass-card py-6 px-4 text-center">
+                    <div class="text-yellow-500 text-2xl mb-2"><i class="fas fa-users"></i></div>
+                    <p class="text-[10px] text-white/50 font-bold uppercase">Community</p>
+                    <p class="text-white font-black">小学生限定</p>
+                </div>
+                <div class="glass-card py-6 px-4 text-center">
+                    <div class="text-purple-500 text-2xl mb-2"><i class="fas fa-code-branch"></i></div>
+                    <p class="text-[10px] text-white/50 font-bold uppercase">Version</p>
+                    <p class="text-white font-black">最新版対応</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <nav class="sticky top-0 z-50 bg-gray-900/90 backdrop-blur-2xl border-b border-white/5">
+        <div class="max-w-7xl mx-auto px-6 py-5 flex justify-between items-center">
+            <a href="#" class="text-2xl font-black text-white tracking-tighter">KIDS<span class="text-green-500">MC</span></a>
+            <div class="hidden md:flex space-x-10 text-xs font-black tracking-widest text-white/50">
+                <a href="#about" class="hover:text-white transition-colors">ABOUT</a>
+                <a href="#docs" class="hover:text-white transition-colors">DOCS</a>
+                <a href="#rules" class="hover:text-white transition-colors">RULES</a>
+                <a href="#faq" class="hover:text-white transition-colors">Q&A</a>
+                <a href="#links" class="hover:text-white transition-colors">LINKS</a>
+                <a href="#join" class="text-green-500 border-b-2 border-green-500 pb-1">JOIN US</a>
+            </div>
+            <a href="https://line.kidsmc.isn.li" class="md:hidden text-green-500 font-bold text-sm">参加する</a>
+        </div>
+    </nav>
+
+    <main class="py-24">
+        
+        <section id="about" class="container mx-auto px-6 mb-48">
+            <div class="flex flex-col md:flex-row items-center gap-16">
+                <div class="md:w-1/2 reveal">
+                    <div class="section-header"></div>
+                    <h2 class="text-5xl font-black text-white mb-8 leading-tight">
+                        キミの「やってみたい」が<br>全部叶う場所。
+                    </h2>
+                    <p class="text-gray-400 text-lg leading-loose mb-10">
+                        KidsMCは、全国からマイクラ好きの小学生が集まるクローズドサーバーです。サバイバルで巨大な村を作ったり、かっこいい建築を極めたり。大人に邪魔されず、自分たちのペースで自由に遊べます。
+                    </p>
+                    <div class="space-y-4">
+                        <div class="flex items-center gap-4 bg-white/5 p-4 rounded-2xl border border-white/10">
+                            <div class="w-12 h-12 bg-green-500/20 rounded-xl flex items-center justify-center text-green-500">
+                                <i class="fas fa-check"></i>
+                            </div>
+                            <span class="font-bold text-white">荒らし対策プラグイン完備で安心</span>
+                        </div>
+                        <div class="flex items-center gap-4 bg-white/5 p-4 rounded-2xl border border-white/10">
+                            <div class="w-12 h-12 bg-blue-500/20 rounded-xl flex items-center justify-center text-blue-500">
+                                <i class="fas fa-users"></i>
+                            </div>
+                            <span class="font-bold text-white">同じくらいの年齢だからすぐ仲良くなれる</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="md:w-1/2 reveal" style="transition-delay: 200ms;">
+                    <div class="relative group">
+                        <div class="absolute -inset-1 bg-gradient-to-r from-green-600 to-blue-600 rounded-[3rem] blur opacity-25 group-hover:opacity-50 transition duration-1000"></div>
+                        <div class="relative bg-gray-900 rounded-[2.5rem] overflow-hidden border border-white/10">
+                            <div class="aspect-video bg-slate-800 flex items-center justify-center">
+                                <div class="text-center p-8">
+                                    <i class="fas fa-images text-5xl text-white/10 mb-4"></i>
+                                    <p class="text-xs text-white/30 uppercase tracking-[0.3em]">Server Screenshot</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="docs" class="container mx-auto px-6 mb-48">
+            <div class="glass-card p-12 md:p-20 relative overflow-hidden reveal">
+                <div class="relative z-10 text-center max-w-3xl mx-auto">
+                    <h2 class="text-4xl md:text-5xl font-black text-white mb-8">サーバーの攻略本をチェック！</h2>
+                    <p class="text-gray-400 text-lg md:text-xl mb-12 leading-loose">
+                        詳しい接続方法や、便利なコマンドの使い方、コミュニティの詳しいルールは「KidsMC Docs」にすべてまとまっています。<br class="hidden md:block">
+                        冒険をスムーズに進めるために、一度目を通しておこう！
+                    </p>
+                    <a href="https://docs.kidsmc.isn.li" target="_blank" class="docs-btn inline-flex items-center px-12 py-6 rounded-2xl text-2xl font-black text-white hover:scale-105 transition-transform">
+                        <i class="fas fa-book-open mr-4"></i>
+                        KidsMC Docs を見る
+                    </a>
+                </div>
+                <div class="absolute -top-24 -right-24 w-64 h-64 bg-blue-500/10 rounded-full blur-[80px]"></div>
+                <div class="absolute -bottom-24 -left-24 w-64 h-64 bg-green-500/5 rounded-full blur-[80px]"></div>
+            </div>
+        </section>
+
+        <section id="rules" class="container mx-auto px-6 mb-48">
+            <div class="text-center mb-20 reveal">
+                <h2 class="text-4xl font-black text-white mb-4">みんなで守る約束</h2>
+                <p class="text-gray-500 font-bold uppercase tracking-widest text-xs">Our Community Rules</p>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-10">
+                <div class="glass-card p-12 reveal text-center">
+                    <div class="w-20 h-20 bg-yellow-500/10 rounded-3xl flex items-center justify-center text-yellow-500 text-4xl mx-auto mb-8">
+                        <i class="fas fa-user-tag"></i>
+                    </div>
+                    <h3 class="text-xl font-black text-white mb-4">「体験」からスタート</h3>
+                    <p class="text-gray-400 text-sm leading-relaxed">
+                        最初は名前の最後に「体験」を付けてね。1週間遊んでみて、ルールを守れるか確認するよ！
+                    </p>
+                </div>
+                <div class="glass-card p-12 reveal text-center" style="transition-delay: 100ms;">
+                    <div class="w-20 h-20 bg-red-500/10 rounded-3xl flex items-center justify-center text-red-500 text-4xl mx-auto mb-8">
+                        <i class="fas fa-hand-holding-heart"></i>
+                    </div>
+                    <h3 class="text-xl font-black text-white mb-4">人の気持ちを大切に</h3>
+                    <p class="text-gray-400 text-sm leading-relaxed">
+                        暴言やアイテムを盗む、建物を壊すのは絶対ダメ。自分がされて嫌なことはしないのがルール。
+                    </p>
+                </div>
+                <div class="glass-card p-12 reveal text-center" style="transition-delay: 200ms;">
+                    <div class="w-20 h-20 bg-purple-500/10 rounded-3xl flex items-center justify-center text-purple-500 text-4xl mx-auto mb-8">
+                        <i class="fas fa-key"></i>
+                    </div>
+                    <h3 class="text-xl font-black text-white mb-4">アドレスは秘密</h3>
+                    <p class="text-gray-400 text-sm leading-relaxed">
+                        サーバーのアドレスはオープンチャットに入った人だけの秘密。他の人に教えるのは禁止だよ。
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <section id="faq" class="container mx-auto px-6 mb-48">
+            <div class="max-w-4xl mx-auto">
+                <div class="text-center mb-16 reveal">
+                    <h2 class="text-4xl font-black text-white mb-4">よくある質問</h2>
+                    <p class="text-gray-500 font-bold uppercase tracking-widest text-xs">Frequently Asked Questions</p>
+                </div>
+
+                <div class="space-y-4 reveal">
+                    <details class="faq-item group">
+                        <summary class="glass-card p-6 flex justify-between items-center cursor-pointer list-none">
+                            <span class="font-bold text-lg pr-4">Switchやスマホでも遊べるの？</span>
+                            <i class="fas fa-plus text-green-500 transition-transform group-open:rotate-45"></i>
+                        </summary>
+                        <div class="p-8 bg-white/5 rounded-b-[2rem] border-x border-b border-white/10 -mt-2 text-gray-400 leading-loose">
+                            KidsMCはJava版と統合版の両方に対応している時期が多いけど、接続方法はバージョンによって変わることがあるんだ。詳しくはオープンチャットで聞いてみてね！
+                        </div>
+                    </details>
+
+                    <details class="faq-item group">
+                        <summary class="glass-card p-6 flex justify-between items-center cursor-pointer list-none">
+                            <span class="font-bold text-lg pr-4">中学生になったら追い出されちゃう？</span>
+                            <i class="fas fa-plus text-green-500 transition-transform group-open:rotate-45"></i>
+                        </summary>
+                        <div class="p-8 bg-white/5 rounded-b-[2rem] border-x border-b border-white/10 -mt-2 text-gray-400 leading-loose">
+                            そんなことないよ！小学生の時に参加してくれたメンバーなら、中学生になっても「OB・OG」としてそのまま遊び続けられるシステムになっているから安心してね。
+                        </div>
+                    </details>
+
+                    <details class="faq-item group">
+                        <summary class="glass-card p-6 flex justify-between items-center cursor-pointer list-none">
+                            <span class="font-bold text-lg pr-4">荒らしが来たらどうするの？</span>
+                            <i class="fas fa-plus text-green-500 transition-transform group-open:rotate-45"></i>
+                        </summary>
+                        <div class="p-8 bg-white/5 rounded-b-[2rem] border-x border-b border-white/10 -mt-2 text-gray-400 leading-loose">
+                            サーバーには強力な保護プラグインが入っているよ。もし何か壊されても、管理者が時間を巻き戻して元通りにできるから大丈夫！悪いことをした人はすぐにBAN（追放）されます。
+                        </div>
+                    </details>
+
+                    <details class="faq-item group">
+                        <summary class="glass-card p-6 flex justify-between items-center cursor-pointer list-none">
+                            <span class="font-bold text-lg pr-4">お金はかかるの？</span>
+                            <i class="fas fa-plus text-green-500 transition-transform group-open:rotate-45"></i>
+                        </summary>
+                        <div class="p-8 bg-white/5 rounded-b-[2rem] border-x border-b border-white/10 -mt-2 text-gray-400 leading-loose">
+                            サーバーの参加自体は完全無料だよ！みんなの寄付や管理者のボランティアで運営されているんだ。
+                        </div>
+                    </details>
+                </div>
+            </div>
+        </section>
+
+        <section id="links" class="container mx-auto px-6 mb-48">
+            <div class="text-center mb-16 reveal">
+                <h2 class="text-4xl font-black text-white mb-4">KidsMC 関連リンク</h2>
+                <p class="text-gray-500 font-bold uppercase tracking-widest text-xs">Official Portal & Resources</p>
+            </div>
+            
+            <div class="max-w-4xl mx-auto reveal">
+                <div class="glass-card p-8 md:p-12 border-t-4 border-t-indigo-500">
+                    <div class="flex flex-col md:flex-row items-center gap-8">
+                        <div class="w-24 h-24 bg-indigo-500/20 rounded-full flex items-center justify-center text-indigo-400 text-5xl shrink-0">
+                            <i class="fas fa-link"></i>
+                        </div>
+                        <div class="text-center md:text-left flex-grow">
+                            <h3 class="text-2xl font-black text-white mb-3">KidsMC ポータルサイト</h3>
+                            <p class="text-gray-400 mb-6 leading-relaxed">
+                                KidsMCに関連するすべてのサイトやリソースにアクセスできる入り口だよ。迷ったらここをチェック！
+                            </p>
+                            <a href="https://kidsmc.isn.li" target="_blank" class="portal-btn inline-flex items-center px-8 py-4 rounded-xl font-black text-white hover:scale-105 transition-transform">
+                                kidsmc.isn.li へアクセス
+                                <i class="fas fa-external-link-alt ml-3 text-sm"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="join" class="container mx-auto px-6 mb-24">
+            <div class="bg-gradient-to-br from-green-600/20 via-blue-600/10 to-transparent rounded-[4rem] p-12 md:p-24 border border-white/10 relative overflow-hidden text-center reveal">
+                <div class="relative z-10">
+                    <h2 class="text-5xl md:text-7xl font-black text-white mb-10 tracking-tight">
+                        準備はいい？<br>冒険に出かけよう！
+                    </h2>
+                    <p class="text-xl text-gray-400 mb-16 max-w-2xl mx-auto font-medium">
+                        まずは公式オープンチャットに参加して、サーバーのアドレスをゲットしよう。優しい仲間たちがキミを待ってるよ！
+                    </p>
+                    
+                    <div class="flex flex-col md:flex-row justify-center gap-6">
+                        <a href="https://line.kidsmc.isn.li" target="_blank" class="line-btn px-16 py-7 rounded-3xl text-2xl font-black text-white shadow-2xl hover:scale-105 transition-transform">
+                            <i class="fab fa-line mr-3"></i>
+                            オープンチャットへGO！
+                        </a>
+                    </div>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-8 mt-24 max-w-4xl mx-auto">
+                        <div class="text-center">
+                            <div class="text-green-500 font-black text-4xl mb-4 font-mono">01</div>
+                            <h4 class="text-white font-bold mb-2">OCに入る</h4>
+                            <p class="text-gray-500 text-xs">リンクからLINEのオープンチャットへ。</p>
+                        </div>
+                        <div class="text-center">
+                            <div class="text-blue-500 font-black text-4xl mb-4 font-mono">02</div>
+                            <h4 class="text-white font-bold mb-2">ノートを読む</h4>
+                            <p class="text-gray-500 text-xs">大事なルールと接続方法を確認しよう。</p>
+                        </div>
+                        <div class="text-center">
+                            <div class="text-yellow-500 font-black text-4xl mb-4 font-mono">03</div>
+                            <h4 class="text-white font-bold mb-2">ログイン！</h4>
+                            <p class="text-gray-500 text-xs">キミだけの冒険がスタート！</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="absolute -bottom-20 -right-20 w-80 h-80 bg-green-500/10 rounded-full blur-[100px]"></div>
+                <div class="absolute -top-20 -left-20 w-80 h-80 bg-blue-500/10 rounded-full blur-[100px]"></div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="bg-black py-24 px-6 border-t border-white/5">
+        <div class="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-16 items-center">
+            <div class="text-center md:text-left">
+                <h3 class="text-4xl font-black text-white mb-6 tracking-tighter">KidsMC</h3>
+                <p class="text-gray-500 text-sm leading-relaxed max-w-sm mb-8">
+                    私たちは、マインクラフトを通じて次世代のクリエイターたちが繋がり、成長できる安全な場所を提供することを目指しています。
+                </p>
+                <div class="flex justify-center md:justify-start gap-4">
+                    <span class="px-5 py-2 bg-white/5 rounded-full text-[10px] text-gray-500 font-black uppercase tracking-widest border border-white/5">#JavaEdition</span>
+                    <span class="px-5 py-2 bg-white/5 rounded-full text-[10px] text-gray-500 font-black uppercase tracking-widest border border-white/5">#BedrockEdition</span>
+                </div>
+            </div>
+            
+            <div class="glass-card p-10 bg-white/[0.02]">
+                <h4 class="text-white font-bold mb-6 flex items-center">
+                    <i class="fas fa-info-circle mr-3 text-blue-500"></i>
+                    大切なおしらせ
+                </h4>
+                <div class="text-[11px] text-gray-600 leading-loose space-y-4">
+                    <p>当サーバーは個人運営のコミュニティであり、Mojang AB および Microsoft との関係はありません。MinecraftはMojang Synergies ABの商標です。</p>
+                    <p>保護者の方へ：当コミュニティは、管理者がチャットログを監視し、不適切な発言やトラブルを未然に防ぐ体制を整えています。</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="max-w-7xl mx-auto mt-20 pt-10 border-t border-white/5 text-center">
+            <p class="text-[10px] text-gray-700 font-bold uppercase tracking-[0.5em]">© 2024 KidsMC Community Project</p>
+        </div>
+    </footer>
+
+    <script>
+        // スクロールアニメーション
+        function reveal() {
+            var reveals = document.querySelectorAll(".reveal");
+            for (var i = 0; i < reveals.length; i++) {
+                var windowHeight = window.innerHeight;
+                var elementTop = reveals[i].getBoundingClientRect().top;
+                var elementVisible = 100;
+                if (elementTop < windowHeight - elementVisible) {
+                    reveals[i].classList.add("active");
+                }
+            }
+        }
+        window.addEventListener("scroll", reveal);
+
+        // ヒーロー背景のパララックス
+        window.addEventListener('scroll', function() {
+            var scroll = window.pageYOffset;
+            var bg = document.getElementById('heroBg');
+            bg.style.transform = 'scale(1.1) translateY(' + (scroll * 0.4) + 'px)';
+        });
+
+        // 初期実行
+        reveal();
+    </script>
+</body>
+</html>
